@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Metallic gold gradient for the background circle -->
+    <linearGradient id="goldMetallic" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#E5D1B3"/>
+      <stop offset="25%" stop-color="#D1B48C"/>
+      <stop offset="50%" stop-color="#B89765"/>
+      <stop offset="75%" stop-color="#D9C3A0"/>
+      <stop offset="100%" stop-color="#A68350"/>
+    </linearGradient>
+    
+    <!-- Linear gradient for gold leaves -->
+    <linearGradient id="leafGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D9C3A0"/>
+      <stop offset="50%" stop-color="#B89765"/>
+      <stop offset="100%" stop-color="#8C6D3E"/>
+    </linearGradient>
+
+    <!-- Olive green leaf gradient for soft shadowing -->
+    <linearGradient id="oliveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6F8574"/>
+      <stop offset="50%" stop-color="#4A5C50"/>
+      <stop offset="100%" stop-color="#313F36"/>
+    </linearGradient>
+
+    <!-- Drop shadow for the gold circle -->
+    <filter id="softShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="2" dy="5" stdDeviation="6" flood-color="#4A5C50" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Background metallic gold circle -->
+  <circle cx="270" cy="220" r="120" fill="url(#goldMetallic)" filter="url(#softShadow)" />
+
+  <!-- Pilates/Yoga Silhouette in elegant green -->
+  <path d="M 285 140 
+           C 292 140, 298 145, 298 152 
+           C 298 159, 292 165, 285 165 
+           C 278 165, 272 159, 272 152 
+           C 272 145, 278 140, 285 140 Z" 
+        fill="#3A4B40" /> <!-- Head -->
+
+  <!-- Body silhouette: arching spine, arm reaching up, legs sweeping down -->
+  <path d="M 282 170
+           C 275 180, 260 195, 256 215
+           C 250 240, 260 260, 252 275
+           C 246 286, 235 292, 210 295
+           C 240 298, 275 298, 305 285
+           C 318 280, 335 272, 355 272
+           C 345 270, 330 268, 320 258
+           C 305 244, 295 220, 285 198
+           C 283 194, 281 190, 280 186
+           C 288 178, 310 205, 322 225
+           C 328 235, 332 245, 344 250
+           C 338 245, 334 235, 328 225
+           C 316 205, 295 178, 282 170 Z" 
+        fill="#3A4B40" /> <!-- Torso, Arm and Legs -->
+
+  <!-- Arm reaching upwards and arching overhead -->
+  <path d="M 283 170
+           C 275 160, 260 145, 256 120
+           C 253 102, 265 80, 283 62
+           C 285 60, 288 64, 286 67
+           C 270 85, 262 105, 264 122
+           C 267 140, 278 158, 283 170 Z" 
+        fill="#3A4B40" />
+
+  <!-- Foliage / Leaves on the left side, overlapping the circle -->
+  <!-- Leaf 1 (Top Green Leaf) -->
+  <path d="M 160 140 
+           C 165 170, 185 200, 220 220 
+           C 195 210, 175 180, 160 140 Z" 
+        fill="url(#oliveGrad)" />
+  <path d="M 160 140 Q 180 185 220 220" stroke="#FAF7F2" stroke-width="1" fill="none" opacity="0.3" />
+
+  <!-- Leaf 2 (Middle Green Leaf) -->
+  <path d="M 130 240 
+           C 155 250, 190 260, 220 250 
+           C 185 250, 155 245, 130 240 Z" 
+        fill="url(#oliveGrad)" />
+  <path d="M 130 240 Q 175 248 220 250" stroke="#FAF7F2" stroke-width="1" fill="none" opacity="0.3" />
+
+  <!-- Leaf 3 (Bottom Green Leaf) -->
+  <path d="M 175 320 
+           C 205 325, 245 320, 275 295 
+           C 235 315, 205 315, 175 320 Z" 
+        fill="url(#oliveGrad)" />
+  <path d="M 175 320 Q 225 315 275 295" stroke="#FAF7F2" stroke-width="1" fill="none" opacity="0.3" />
+
+  <!-- Leaf 4 (Gold Leaf 1 - Outline style/Thin leaf) -->
+  <path d="M 180 180 
+           C 185 200, 200 220, 230 230 
+           C 210 220, 195 200, 180 180 Z" 
+        fill="url(#leafGold)" />
+
+  <!-- Leaf 5 (Gold Leaf 2) -->
+  <path d="M 155 280 
+           C 180 290, 210 290, 240 270 
+           C 210 280, 180 280, 155 280 Z" 
+        fill="url(#leafGold)" />
+
+  <!-- Connecting Vines / Stems -->
+  <path d="M 140 120 
+           C 160 170, 170 240, 230 290
+           C 260 310, 290 315, 340 310
+           C 280 325, 240 310, 210 290
+           C 160 240, 150 170, 140 120 Z" 
+        fill="url(#oliveGrad)" />
+
+  <path d="M 150 200 C 175 250, 190 280, 260 300" stroke="url(#leafGold)" stroke-width="2" fill="none" />
+</svg>
