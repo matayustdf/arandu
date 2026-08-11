@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Maqueta del panel de administración de horarios de Arandú.">
+  <title>Arandú | Administración de turnos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream:#faf7f2; --paper:#fff; --olive:#4a5c50; --olive-dark:#34463a; --sage:#e7eee7; --gold:#c5a880; --ink:#26322a; --muted:#6c7c70; --line:#dce5dc; --danger:#b34e46; --shadow:0 16px 40px rgba(40,57,45,.11); }
+    * { box-sizing:border-box; } body { margin:0; min-height:100vh; background:var(--cream); color:var(--ink); font:15px/1.5 Inter,system-ui,sans-serif; } button,input,select { font:inherit; } button { cursor:pointer; }
+    .brand { display:flex; align-items:center; gap:.65rem; font:600 1.25rem Cinzel,serif; letter-spacing:.08em; color:var(--olive-dark); text-decoration:none; }.brand-mark { display:grid; place-items:center; width:36px; height:36px; border:2px solid var(--gold); border-radius:50%; font-size:1rem; }
+    .login-screen { min-height:100vh; display:grid; place-items:center; padding:2rem; background:radial-gradient(circle at 90% 10%,#e4d6bd 0,transparent 27%),radial-gradient(circle at 8% 95%,#d9e5da 0,transparent 30%),var(--cream); }
+    .login-card { width:min(100%,440px); padding:2.5rem; background:rgba(255,255,255,.92); border:1px solid rgba(197,168,128,.5); border-radius:20px; box-shadow:var(--shadow); }.login-card .brand { justify-content:center; margin-bottom:2rem; }.eyebrow { display:block; color:#9b7b4f; text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; }.login-card h1 { font:600 1.75rem/1.25 Cinzel,serif; margin:.45rem 0 .65rem; }.login-card p { color:var(--muted); margin:0 0 1.5rem; }.demo-note { margin:1.25rem 0; padding:.8rem 1rem; border-radius:9px; background:#f5f0e7; color:#745d3c; font-size:.82rem; }
+    label { display:block; margin:1rem 0 .4rem; font-weight:600; } input,select { width:100%; border:1px solid var(--line); border-radius:8px; background:#fff; padding:.78rem .85rem; color:var(--ink); } input:focus,select:focus { outline:3px solid rgba(197,168,128,.35); border-color:var(--gold); }.primary,.secondary,.text-button { border:0; border-radius:8px; padding:.78rem 1rem; font-weight:700; }.primary { width:100%; background:var(--olive); color:white; margin-top:1.5rem; }.primary:hover { background:var(--olive-dark); }.error { min-height:1.25rem; color:var(--danger); font-size:.84rem; margin-top:.6rem; }
+    .app { display:none; min-height:100vh; }.app.active { display:block; }.topbar { height:72px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0 4vw; background:rgba(255,255,255,.92); border-bottom:1px solid var(--line); }.owner { display:flex; align-items:center; gap:.7rem; color:var(--muted); font-size:.88rem; }.avatar { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:var(--sage); color:var(--olive); font-weight:700; }.logout { padding:.5rem .7rem; background:transparent; color:var(--olive); border:1px solid var(--line); border-radius:7px; }
+    .shell { max-width:1280px; margin:auto; padding:2rem 4vw 4rem; }.intro { display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1.75rem; }.intro h1 { font:600 clamp(1.6rem,4vw,2.25rem)/1.2 Cinzel,serif; margin:.35rem 0; }.intro p { color:var(--muted); margin:0; }.badge { display:inline-flex; align-items:center; gap:.35rem; padding:.45rem .7rem; border-radius:999px; background:#f5f0e7; color:#856b42; font-weight:700; font-size:.75rem; white-space:nowrap; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.25rem; }.stat { padding:1.05rem 1.15rem; background:var(--paper); border:1px solid var(--line); border-radius:12px; }.stat span { display:block; color:var(--muted); font-size:.82rem; }.stat strong { display:block; margin-top:.2rem; font-size:1.55rem; }.stat small { color:#63836a; }.controls { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:.75rem; padding:1rem; background:var(--paper); border:1px solid var(--line); border-radius:12px; margin-bottom:1.25rem; }.search { position:relative; }.search input { padding-left:2.45rem; }.search b { position:absolute; left:.85rem; top:.72rem; color:var(--muted); }
+    .schedule { background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; }.schedule-head { display:flex; align-items:center; justify-content:space-between; padding:1.1rem 1.25rem; border-bottom:1px solid var(--line); }.schedule-head h2 { margin:0; font:600 1.02rem Cinzel,serif; }.schedule-head span { color:var(--muted); font-size:.84rem; }.appointment { display:grid; grid-template-columns:86px 1.2fr 1fr 1fr auto; align-items:center; gap:1rem; padding:1rem 1.25rem; border-bottom:1px solid #edf1ed; }.appointment:last-child { border-bottom:0; }.time { color:var(--olive); font-weight:700; }.time small { display:block; color:var(--muted); font-weight:500; }.client { font-weight:700; }.client small,.service { display:block; color:var(--muted); font-size:.83rem; font-weight:400; }.specialist { font-size:.9rem; }.status { justify-self:start; padding:.32rem .55rem; border-radius:999px; font-size:.73rem; font-weight:700; }.status.confirmado { background:#e5f1e6; color:#397244; }.status.pendiente { background:#fff2dc; color:#946720; }.status.cancelado { background:#f7e3e1; color:#9d433e; }.actions { display:flex; gap:.35rem; }.icon-btn { border:1px solid var(--line); border-radius:7px; background:#fff; padding:.4rem .55rem; color:var(--olive); }.icon-btn:hover { border-color:var(--gold); background:#fbf7ef; }.empty { padding:2.5rem; text-align:center; color:var(--muted); }
+    dialog { width:min(92vw,500px); padding:0; border:0; border-radius:16px; box-shadow:var(--shadow); color:var(--ink); } dialog::backdrop { background:rgba(25,36,29,.45); }.modal { padding:1.5rem; }.modal h2 { margin:0 0 .4rem; font:600 1.35rem Cinzel,serif; }.modal p { margin:.25rem 0; color:var(--muted); }.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:1.25rem 0; }.modal-grid div { padding:.75rem; background:var(--cream); border-radius:8px; }.modal-grid strong { display:block; font-size:.78rem; color:var(--muted); }.modal-actions { display:flex; justify-content:flex-end; gap:.65rem; margin-top:1.25rem; }.secondary { background:#edf2ed; color:var(--olive); }.text-button { background:transparent; color:var(--muted); }
+    @media (max-width:800px) { .stats{grid-template-columns:repeat(2,1fr)} .controls{grid-template-columns:1fr} .appointment{grid-template-columns:72px 1fr auto; gap:.6rem}.service,.specialist{grid-column:2}.status{grid-column:3;grid-row:1}.actions{grid-column:3;grid-row:2;justify-self:end}.intro{align-items:flex-start;flex-direction:column} } @media (max-width:430px) {.login-card{padding:1.75rem}.topbar{padding:0 1rem}.shell{padding:1.5rem 1rem 3rem}.stats{gap:.65rem}.appointment{padding:1rem}.owner span{display:none}.modal-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="login-screen" id="login-screen">
+    <section class="login-card" aria-labelledby="login-title">
+      <a class="brand" href="index.html"><span class="brand-mark">A</span> ARANDÚ</a>
+      <span class="eyebrow">Acceso de propietarios</span>
+      <h1 id="login-title">Administrá los turnos</h1>
+      <p>Ingresá para consultar la agenda del día y gestionar las reservas de tus clientes.</p>
+      <form id="login-form">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" value="dueno@arandu.com" autocomplete="email" required>
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" value="demo" autocomplete="current-password" required>
+        <p class="demo-note">Esta es una maqueta: cualquier correo y contraseña no vacíos permiten recorrer el panel.</p>
+        <button class="primary" type="submit">Ingresar al panel</button>
+        <div class="error" id="login-error" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">A</span> ARANDÚ</a>
+      <div class="owner"><span class="avatar">AM</span><span>Administración</span><button class="logout" id="logout">Salir</button></div>
+    </header>
+    <main class="shell">
+      <section class="intro">
+        <div><span class="eyebrow">Panel de administración</span><h1>Agenda de clientes</h1><p>Consultá y organizá los horarios de Arandú.</p></div>
+        <span class="badge">● Maqueta interactiva</span>
+      </section>
+      <section class="stats" aria-label="Resumen de la agenda">
+        <article class="stat"><span>Turnos de hoy</span><strong id="total-count">6</strong><small>Martes 11 de agosto</small></article>
+        <article class="stat"><span>Confirmados</span><strong id="confirmed-count">4</strong><small>Listos para atender</small></article>
+        <article class="stat"><span>Pendientes</span><strong id="pending-count">1</strong><small>Requieren confirmación</small></article>
+        <article class="stat"><span>Cancelados</span><strong id="cancelled-count">1</strong><small>Sin cupo reservado</small></article>
+      </section>
+      <section class="controls" aria-label="Filtros de agenda">
+        <label class="search"><b>⌕</b><input id="search" type="search" placeholder="Buscar por cliente o servicio"></label>
+        <label><span class="visually-hidden">Filtrar por estado</span><select id="status-filter"><option value="todos">Todos los estados</option><option value="confirmado">Confirmados</option><option value="pendiente">Pendientes</option><option value="cancelado">Cancelados</option></select></label>
+        <label><span class="visually-hidden">Filtrar por profesional</span><select id="specialist-filter"><option value="todos">Todos los profesionales</option><option value="Laura Gómez">Laura Gómez</option><option value="Carlos Mendieta">Carlos Mendieta</option><option value="Sofía Rossi">Sofía Rossi</option></select></label>
+      </section>
+      <section class="schedule" aria-labelledby="schedule-title">
+        <div class="schedule-head"><h2 id="schedule-title">Turnos para hoy</h2><span id="results-count">6 turnos</span></div>
+        <div id="appointments"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="appointment-dialog">
+    <div class="modal">
+      <h2 id="modal-client">Detalle del turno</h2><p id="modal-subtitle"></p>
+      <div class="modal-grid" id="modal-details"></div>
+      <div class="modal-actions"><button class="text-button" id="close-modal">Cerrar</button><button class="secondary" id="toggle-status">Confirmar turno</button></div>
+    </div>
+  </dialog>
+  <style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}</style>
+  <script>
+    const appointments = [
+      { id:1,time:'09:00',client:'María Fernández',contact:'11 4522 8901',service:'Pilates Reformer',specialist:'Laura Gómez',status:'confirmado' },
+      { id:2,time:'10:00',client:'Julieta Pereyra',contact:'11 3054 1198',service:'Masaje relajante',specialist:'Carlos Mendieta',status:'pendiente' },
+      { id:3,time:'11:00',client:'Carolina López',contact:'11 6741 4582',service:'Pilates terapéutico',specialist:'Laura Gómez',status:'confirmado' },
+      { id:4,time:'14:00',client:'Agustina Díaz',contact:'11 2966 8850',service:'Manicuría rusa',specialist:'Sofía Rossi',status:'confirmado' },
+      { id:5,time:'16:00',client:'Rocío Acosta',contact:'11 5290 7341',service:'Drenaje linfático',specialist:'Carlos Mendieta',status:'cancelado' },
+      { id:6,time:'18:00',client:'Lucía Martínez',contact:'11 6184 0039',service:'Esmaltado semipermanente',specialist:'Sofía Rossi',status:'confirmado' }
+    ];
+    const labels = {confirmado:'Confirmado',pendiente:'Pendiente',cancelado:'Cancelado'};
+    const list = document.getElementById('appointments'), search = document.getElementById('search'), statusFilter = document.getElementById('status-filter'), specialistFilter = document.getElementById('specialist-filter');
+    let selected;
+    function updateStats() {
+      document.getElementById('total-count').textContent = appointments.length;
+      ['confirmado','pendiente','cancelado'].forEach(s => document.getElementById(s+'-count').textContent = appointments.filter(a=>a.status===s).length);
+    }
+    function render() {
+      const term = search.value.trim().toLowerCase(), status = statusFilter.value, specialist = specialistFilter.value;
+      const shown = appointments.filter(a => (status==='todos'||a.status===status) && (specialist==='todos'||a.specialist===specialist) && (a.client+' '+a.service).toLowerCase().includes(term));
+      document.getElementById('results-count').textContent = shown.length + (shown.length===1?' turno':' turnos');
+      list.innerHTML = shown.length ? shown.map(a => '<article class="appointment"><div class="time">'+a.time+'<small>hs</small></div><div class="client">'+a.client+'<small>'+a.contact+'</small></div><div class="service">'+a.service+'</div><div class="specialist">'+a.specialist+'</div><span class="status '+a.status+'">'+labels[a.status]+'</span><div class="actions"><button class="icon-btn" data-view="'+a.id+'" aria-label="Ver turno de '+a.client+'">Ver</button><button class="icon-btn" data-toggle="'+a.id+'" aria-label="Cambiar estado de '+a.client+'">✓</button></div></article>').join('') : '<p class="empty">No encontramos turnos con esos filtros.</p>';
+      list.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>openDialog(Number(b.dataset.view))));
+      list.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>toggle(Number(b.dataset.toggle))));
+    }
+    function toggle(id) { const a=appointments.find(x=>x.id===id); a.status=a.status==='confirmado'?'pendiente':'confirmado'; updateStats(); render(); }
+    function openDialog(id) { selected=appointments.find(x=>x.id===id); document.getElementById('modal-client').textContent=selected.client; document.getElementById('modal-subtitle').textContent=selected.service+' · '+selected.time+' hs'; document.getElementById('modal-details').innerHTML='<div><strong>Profesional</strong>'+selected.specialist+'</div><div><strong>Estado</strong>'+labels[selected.status]+'</div><div><strong>Contacto</strong>'+selected.contact+'</div><div><strong>Fecha</strong>Martes 11 de agosto</div>'; document.getElementById('toggle-status').textContent=selected.status==='confirmado'?'Marcar pendiente':'Confirmar turno'; document.getElementById('appointment-dialog').showModal(); }
+    [search,statusFilter,specialistFilter].forEach(el=>el.addEventListener('input',render));
+    document.getElementById('toggle-status').addEventListener('click',()=>{toggle(selected.id); document.getElementById('appointment-dialog').close();});
+    document.getElementById('close-modal').addEventListener('click',()=>document.getElementById('appointment-dialog').close());
+    document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault(); const email=document.getElementById('email').value.trim(), pass=document.getElementById('password').value; if(!email||!pass){document.getElementById('login-error').textContent='Completá los dos campos para continuar.';return;} document.getElementById('login-screen').style.display='none'; document.getElementById('app').classList.add('active');});
+    document.getElementById('logout').addEventListener('click',()=>{document.getElementById('app').classList.remove('active');document.getElementById('login-screen').style.display='grid';});
+    updateStats(); render();
+  </script>
+</body>
+</html>
