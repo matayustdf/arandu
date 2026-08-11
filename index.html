@@ -217,21 +217,10 @@
                   </div>
 
                   <div class="form-group">
-                    <label for="booking-service" class="form-label">2. Tipo de Sesión o Clase</label>
-                    <select id="booking-service" name="booking-service" class="form-select" required>
-                      <!-- Options will be populated dynamically based on category selection in JS -->
-                      <option value="" disabled selected>Selecciona una opción</option>
-                    </select>
-                    <span class="error-msg" id="service-error" aria-live="polite">Por favor, selecciona un servicio.</span>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="booking-specialist" class="form-label">3. Profesional (Opcional)</label>
+                    <label for="booking-specialist" class="form-label">2. Profesional (Opcional)</label>
                     <select id="booking-specialist" name="booking-specialist" class="form-select">
+                      <!-- Options populated dynamically based on selected category (data/specialists.js) -->
                       <option value="cualquiera">Cualquier profesional disponible</option>
-                      <option value="laura">Laura Gómez (Pilates/Rehabilitación)</option>
-                      <option value="sofia">Sofía Rossi (Estética de Manos)</option>
-                      <option value="carlos">Carlos Mendieta (Masajes/Osteopatía)</option>
                     </select>
                   </div>
                 </fieldset>
@@ -506,6 +495,7 @@
   <!-- Centralized data (CLAUDE.md secciones 20-21). Cargar antes de index.js -->
   <script src="data/business.js"></script>
   <script src="data/services.js"></script>
+  <script src="data/specialists.js"></script>
   <script src="index.js"></script>
 </body>
 </html>

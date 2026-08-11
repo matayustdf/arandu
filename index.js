@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Focus appropriate starting element for accessibility
     setTimeout(() => {
       if (stepNum === 1) {
-        document.getElementById('booking-service').focus();
+        document.getElementById('booking-specialist').focus();
       } else if (stepNum === 2) {
         document.getElementById('calendar-month-year').focus();
       } else if (stepNum === 3) {
@@ -167,36 +167,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 100);
   }
 
-  // --- STEP 1 LOGIC: SERVICE CATEGORIES & DYNAMIC POPULATION ---
+  // --- STEP 1 LOGIC: SERVICE CATEGORIES & SPECIALIST FILTERING BY CATEGORY ---
   const categoryInputs = document.querySelectorAll('input[name="booking-category"]');
-  const serviceSelect = document.getElementById('booking-service');
+  const specialistSelect = document.getElementById('booking-specialist');
 
-  function populateServices(category) {
-    // Clear select options, leaving the default disabled one
-    serviceSelect.innerHTML = '<option value="" disabled selected>Selecciona una opción</option>';
+  function populateSpecialists(category) {
+    // Clear select options, leaving the default "any professional" one
+    specialistSelect.innerHTML = '<option value="cualquiera">Cualquier profesional disponible</option>';
 
-    const services = BOOKING_SERVICES[category] || [];
-    services.forEach(service => {
+    const specialists = SPECIALISTS[category] || [];
+    specialists.forEach(specialist => {
       const option = document.createElement('option');
-      option.value = service.id;
-      option.textContent = service.name;
-      serviceSelect.appendChild(option);
+      option.value = specialist.id;
+      option.textContent = specialist.name;
+      specialistSelect.appendChild(option);
     });
-
-    // Reset validations
-    resetFieldError(serviceSelect);
   }
 
   // Initialize with the default checked category
   const checkedCategory = document.querySelector('input[name="booking-category"]:checked');
   if (checkedCategory) {
-    populateServices(checkedCategory.value);
+    populateSpecialists(checkedCategory.value);
   }
 
   // Listen to category changes
   categoryInputs.forEach(input => {
     input.addEventListener('change', (e) => {
-      populateServices(e.target.value);
+      populateSpecialists(e.target.value);
     });
   });
 
@@ -208,11 +205,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const radioInput = document.getElementById(`cat-${category}`);
       if (radioInput) {
         radioInput.checked = true;
-        populateServices(category);
+        populateSpecialists(category);
         
         // Wait for page scroll to finish before focusing
         setTimeout(() => {
-          serviceSelect.focus();
+          specialistSelect.focus();
         }, 500);
       }
     });
@@ -385,13 +382,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let isValid = true;
 
     if (stepNum === 1) {
-      if (!serviceSelect.value) {
-        showFieldError(serviceSelect);
-        isValid = false;
-      } else {
-        resetFieldError(serviceSelect);
-      }
-    } 
+      // Categoría siempre tiene un valor por defecto (radio pre-seleccionado)
+      // y el profesional es opcional, así que el paso 1 no tiene campos
+      // obligatorios que validar.
+    }
     else if (stepNum === 2) {
       if (!hiddenDateInput.value) {
         showFieldError(hiddenDateInput);
@@ -462,7 +456,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Real-time blur checks (Gestalt/UX Timing Matrix: Validate once done typing)
   const inputsToValidate = [
-    serviceSelect,
     document.getElementById('client-name'),
     document.getElementById('client-email'),
     document.getElementById('client-phone')
@@ -472,11 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('blur', () => {
       // Validate on exit, but don't show error if field is empty (to avoid yelling on load)
       if (input.value.trim() !== '') {
-        if (input === serviceSelect) {
-          validateStep(1);
-        } else {
-          validateStep(3);
-        }
+        validateStep(3);
       }
     });
 
@@ -517,13 +506,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (validateStep(3)) {
       // Collect values
       const category = document.querySelector('input[name="booking-category"]:checked').value;
-      const serviceId = serviceSelect.value;
-      const serviceText = serviceSelect.options[serviceSelect.selectedIndex].text;
-      
+      const serviceCategory = SERVICE_CATEGORIES.find(s => s.id === category);
+      const serviceText = serviceCategory ? serviceCategory.name : category;
+
       const dateVal = hiddenDateInput.value; // YYYY-MM-DD
       const timeVal = hiddenTimeInput.value; // HH:MM
-      
-      const specialistSelect = document.getElementById('booking-specialist');
+
       const specialistText = specialistSelect.options[specialistSelect.selectedIndex].text;
 
       const nameVal = document.getElementById('client-name').value.trim();
@@ -584,7 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     timeSlotsContainer.innerHTML = '<p class="time-slots-prompt">Selecciona un día en el calendario para ver los horarios disponibles.</p>';
     
     // Clear selects
-    populateServices('pilates');
+    populateSpecialists('pilates');
     
     // Go to step 1
     showStep(1);
