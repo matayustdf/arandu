@@ -1,23 +1,69 @@
 document.addEventListener('DOMContentLoaded', () => {
-  
-  // --- DATABASE OF SERVICES ---
-  const servicesData = {
-    pilates: [
-      { id: 'pilates-reformer', name: 'Pilates Reformer (Grupos Reducidos)' },
-      { id: 'pilates-mat', name: 'Pilates Mat & Terapéutico' },
-      { id: 'rehabilitacion', name: 'Rehabilitación Postural' }
-    ],
-    masajes: [
-      { id: 'masaje-descontracturante', name: 'Masaje Descontracturante (50 min)' },
-      { id: 'masaje-relajante', name: 'Masaje Relajante & Aromaterapia (60 min)' },
-      { id: 'drenaje-linfatico', name: 'Drenaje Linfático Manual (60 min)' }
-    ],
-    manos: [
-      { id: 'manicuria-rusa', name: 'Manicuría Rusa & Limpieza' },
-      { id: 'kapping-gel', name: 'Esmaltado Semipermanente + Kapping' },
-      { id: 'nail-art', name: 'Nail Art Personalizado' }
-    ]
-  };
+
+  // --- CENTRALIZED BUSINESS DATA SYNC (data/business.js, data/services.js) ---
+  // Populates any element in the DOM tagged with data-biz / data-biz-href
+  // and data-service-id / data-service-field so business + services info
+  // only ever needs to be edited in one place.
+
+  function getBusinessField(field) {
+    switch (field) {
+      case 'name': return BUSINESS.name;
+      case 'tagline': return BUSINESS.tagline;
+      case 'address': return BUSINESS.address;
+      case 'phone': return BUSINESS.phoneDisplay;
+      case 'email': return BUSINESS.email;
+      case 'hours-weekdays': return BUSINESS.hours.weekdays;
+      case 'hours-saturday': return BUSINESS.hours.saturday;
+      default: return null;
+    }
+  }
+
+  function getBusinessHref(field) {
+    switch (field) {
+      case 'whatsapp':
+        return buildWhatsappLink(`¡Hola ${BUSINESS.name}! Quisiera más información.`);
+      case 'email':
+        return `mailto:${BUSINESS.email}`;
+      case 'instagram':
+        return BUSINESS.instagram || '#';
+      case 'facebook':
+        return BUSINESS.facebook || '#';
+      case 'maps':
+        return BUSINESS.mapsUrl || '#';
+      default:
+        return null;
+    }
+  }
+
+  function applyBusinessData() {
+    document.querySelectorAll('[data-biz]').forEach(el => {
+      const value = getBusinessField(el.getAttribute('data-biz'));
+      if (value) el.textContent = value;
+    });
+
+    document.querySelectorAll('[data-biz-href]').forEach(el => {
+      const href = getBusinessHref(el.getAttribute('data-biz-href'));
+      if (href) el.setAttribute('href', href);
+    });
+  }
+
+  function applyServiceCategoryData() {
+    document.querySelectorAll('[data-service-id]').forEach(card => {
+      const serviceId = card.getAttribute('data-service-id');
+      const service = SERVICE_CATEGORIES.find(s => s.id === serviceId);
+      if (!service) return;
+
+      card.querySelectorAll('[data-service-field]').forEach(fieldEl => {
+        const field = fieldEl.getAttribute('data-service-field');
+        if (field === 'name') fieldEl.textContent = service.name;
+        if (field === 'description') fieldEl.textContent = service.description;
+        if (field === 'cta') fieldEl.textContent = service.ctaLabel;
+      });
+    });
+  }
+
+  applyBusinessData();
+  applyServiceCategoryData();
 
   // --- HTML LANDMARK REFERENCES ---
   const mainElement = document.querySelector('main');
@@ -128,8 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function populateServices(category) {
     // Clear select options, leaving the default disabled one
     serviceSelect.innerHTML = '<option value="" disabled selected>Selecciona una opción</option>';
-    
-    const services = servicesData[category] || [];
+
+    const services = BOOKING_SERVICES[category] || [];
     services.forEach(service => {
       const option = document.createElement('option');
       option.value = service.id;
@@ -508,11 +554,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('receipt-specialist').textContent = specialistText;
       }
 
-      // Generate WhatsApp Link
-      const phoneNumber = '5491123456789'; // Arandú contact phone
-      const whatsappText = `¡Hola Arandú! 🌸%0A%0AQuiero confirmar mi reserva online:%0A%0A*Código:* ${randomCode}%0A*Servicio:* ${serviceText}%0A*Fecha:* ${formattedDate}%0A*Horario:* ${timeVal} hs%0A${specialistSelect.value !== 'cualquiera' ? `*Profesional:* ${specialistText}%0A` : ''}*Nombre:* ${nameVal}%0A*Contacto:* ${phoneVal}%0A${commentsVal ? `*Notas:* ${commentsVal}%0A` : ''}%0A¡Muchas gracias!`;
-      
-      btnSendWhatsapp.setAttribute('href', `https://wa.me/${phoneNumber}?text=${whatsappText}`);
+      // Generate WhatsApp Link using centralized business config (data/business.js)
+      const whatsappMessage = `¡Hola ${BUSINESS.name}! 🌸\n\nQuiero confirmar mi reserva online:\n\n*Código:* ${randomCode}\n*Servicio:* ${serviceText}\n*Fecha:* ${formattedDate}\n*Horario:* ${timeVal} hs\n${specialistSelect.value !== 'cualquiera' ? `*Profesional:* ${specialistText}\n` : ''}*Nombre:* ${nameVal}\n*Contacto:* ${phoneVal}\n${commentsVal ? `*Notas:* ${commentsVal}\n` : ''}\n¡Muchas gracias!`;
+
+      btnSendWhatsapp.setAttribute('href', buildWhatsappLink(whatsappMessage));
 
       // Lock buttons to avoid double submission
       const submitBtn = document.getElementById('btn-submit-booking');
