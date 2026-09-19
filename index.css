@@ -695,7 +695,7 @@
   /* Services Grid */
   .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
     gap: 2.5rem;
   }
 
@@ -1613,3 +1613,57 @@
     border: 2px solid Highlight;
   }
 }
+
+/* Final landing: compact screens, readable receipts and keyboard navigation. */
+[hidden] { display: none !important; }
+.skip-link { position: fixed; top: -100px; left: 1rem; z-index: 9999; padding: .8rem 1rem; background: white; color: #2a332c; }
+.skip-link:focus { top: 1rem; }
+.no-script { padding: 1rem; text-align: center; }
+.contact-detail-item > div, .booking-card, .booking-info, .hero-content { min-width: 0; }
+.booking-grid, .contact-grid { padding: 0; }
+.contact-details-list a, .receipt-value { overflow-wrap: anywhere; }
+.form-select { width: 100%; min-width: 0; text-overflow: ellipsis; padding-right: 2.5rem; }
+.service-cta, .service-icon-box, .dialog-success-icon { color: light-dark(var(--brand-primary), var(--color-gold-light)); }
+.error-msg { color: light-dark(#b42318, #ffb4a9); }
+.dialog-success-icon { flex-shrink: 0; }
+@media (prefers-color-scheme: dark) {
+  .form-select { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D7C29E' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+}
+.receipt-row { gap: 1rem; align-items: baseline; }
+.receipt-label { flex: 0 0 32%; }
+.receipt-value { text-align: right; min-width: 0; }
+.confirm-dialog-modal { max-height: 90dvh; overflow-y: auto; }
+.calendar-day, .time-slot-btn { min-height: 44px; }
+.form-input, .form-select, .form-textarea { font-size: 1rem; }
+.step-actions .btn { white-space: normal; text-align: center; }
+@media (max-width: 480px) {
+  .section-container { padding: 3.5rem 1.25rem; }
+  .service-card { padding: 1.75rem 1.25rem; }
+  .booking-card { padding: 1.25rem; }
+  .step-actions { flex-wrap: wrap; gap: .75rem; }
+  .step-actions > .btn { flex: 1 1 100%; }
+  .step-actions > span:empty { display: none; }
+  .radio-chips { gap: .5rem; }
+  .radio-chips .chip-label { padding: .7rem .9rem; }
+  .calendar-wrapper { padding: .65rem; }
+  .calendar-days-grid, .calendar-grid { gap: 2px; }
+  .calendar-day { padding: 0; min-width: 0; }
+  .hero-title { font-size: clamp(1.85rem, 8vw, 2.3rem); }
+  .dialog-content { padding: 1.15rem; }
+  .booking-receipt-card { padding: 1rem; }
+  .receipt-row { font-size: .85rem; gap: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.coming-soon { display: inline-block; align-self: flex-start; border: 1px solid var(--brand-accent); color: var(--text-main); padding: .45rem .9rem; border-radius: 999px; font-weight: 600; }
+.radio-chips input:disabled + label { opacity: .55; cursor: not-allowed; }
+.field-help { color: var(--text-subtle); font-size: .9rem; margin-bottom: 1rem; }
+.check-option { display: flex; align-items: flex-start; gap: .75rem; padding: .65rem 0; cursor: pointer; }
+.check-option input { flex: 0 0 auto; width: 20px; height: 20px; margin-top: .2rem; accent-color: var(--brand-primary); }
+.questionnaire-preview { width: 100%; text-align: left; }
+.questionnaire-preview summary { cursor: pointer; font-weight: 600; padding: .7rem 0; }
+.questionnaire-preview dt { font-weight: 600; margin-top: 1rem; }
+.questionnaire-preview dd { margin: .25rem 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media(max-width:480px) { .booking-steps-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .3rem; } .step-name { font-size: .75rem; } }

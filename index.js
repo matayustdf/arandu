@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (shouldOpen) {
       menuBtn.setAttribute('aria-expanded', 'true');
+      menuBtn.setAttribute('aria-label', 'Cerrar menú de navegación');
       mobileNav.classList.add('open');
       mobileNav.removeAttribute('inert');
       // Set inert on background landmarks for focus trap
@@ -91,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => mobileNavLinks[0]?.focus(), 100);
     } else {
       menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.setAttribute('aria-label', 'Abrir menú de navegación');
       mobileNav.classList.remove('open');
       mobileNav.setAttribute('inert', '');
       // Restore background landmark interactivity
@@ -117,6 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768 && mobileNav.classList.contains('open')) toggleMobileMenu(false);
+  });
+
   // Scroll effect on Header shadow
   const header = document.getElementById('header');
   window.addEventListener('scroll', () => {
@@ -129,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- BOOKING SYSTEM WIZARD MANAGER ---
   let currentStep = 1;
-  const totalSteps = 3;
+  const totalSteps = 4;
   const bookingForm = document.getElementById('booking-form');
   const steps = document.querySelectorAll('.booking-step');
   const stepIndicators = document.querySelectorAll('.step-indicator');
@@ -154,6 +160,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     currentStep = stepNum;
+    stepIndicators.forEach((indicator, index) => {
+      if (index + 1 === stepNum) indicator.setAttribute('aria-current', 'step');
+      else indicator.removeAttribute('aria-current');
+    });
     
     // Focus appropriate starting element for accessibility
     setTimeout(() => {
@@ -161,6 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('booking-specialist').focus();
       } else if (stepNum === 2) {
         document.getElementById('calendar-month-year').focus();
+      } else if (stepNum === 4) {
+        document.getElementById('about-title').focus();
       } else if (stepNum === 3) {
         document.getElementById('client-name').focus();
       }
@@ -204,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const category = cta.getAttribute('data-category');
       const radioInput = document.getElementById(`cat-${category}`);
       if (radioInput) {
+        showStep(1);
         radioInput.checked = true;
         populateSpecialists(category);
         
@@ -225,7 +238,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const hiddenTimeInput = document.getElementById('selected-time');
   const timeSlotsContainer = document.getElementById('time-slots-container');
 
-  let calendarDate = new Date(); // Represents current viewing calendar month
+  let calendarDate = new Date();
+  calendarDate.setDate(1); // Represents current viewing calendar month
   const todayDate = new Date();
   todayDate.setHours(0, 0, 0, 0);
 
@@ -289,17 +303,17 @@ document.addEventListener('DOMContentLoaded', () => {
       // Restore active selection highlight if re-rendered
       if (hiddenDateInput.value === dateString) {
         button.classList.add('selected');
-        button.setAttribute('aria-selected', 'true');
+        button.setAttribute('aria-pressed', 'true');
       }
 
       button.addEventListener('click', () => {
         // Toggle selected state
         document.querySelectorAll('.calendar-day').forEach(d => {
           d.classList.remove('selected');
-          d.removeAttribute('aria-selected');
+          d.removeAttribute('aria-pressed');
         });
         button.classList.add('selected');
-        button.setAttribute('aria-selected', 'true');
+        button.setAttribute('aria-pressed', 'true');
         
         hiddenDateInput.value = dateString;
         resetFieldError(hiddenDateInput);
@@ -332,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCalendar();
   });
 
-  // Time slot generator helper (dynamic mockup)
+  // Horarios orientativos. La disponibilidad final se confirma por WhatsApp.
   function populateTimeSlots(date) {
     timeSlotsContainer.innerHTML = '';
     hiddenTimeInput.value = ''; // Reset selected time
@@ -347,6 +361,9 @@ document.addEventListener('DOMContentLoaded', () => {
       slots = ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
     }
 
+    // Do not offer elapsed times on the current day.
+    slots = slots.filter(slot => new Date(`${hiddenDateInput.value}T${slot}:00`) > new Date());
+    if (!slots.length) timeSlotsContainer.innerHTML = '<p class="time-slots-prompt">No quedan horarios para este día. Elegí otra fecha.</p>';
     // Render slots
     slots.forEach(slot => {
       const button = document.createElement('button');
@@ -355,16 +372,10 @@ document.addEventListener('DOMContentLoaded', () => {
       button.textContent = `${slot} hs`;
       button.setAttribute('aria-label', `${slot} horas`);
 
-      // Mock random unavailable slots (e.g. 10:00 is taken, etc.)
-      const isTaken = Math.random() < 0.2; // 20% chance of being booked
-      if (isTaken) {
-        button.disabled = true;
-        button.setAttribute('aria-label', `${slot} horas (No disponible)`);
-      }
-
       button.addEventListener('click', () => {
-        document.querySelectorAll('.time-slot-btn').forEach(btn => btn.classList.remove('selected'));
+        document.querySelectorAll('.time-slot-btn').forEach(btn => { btn.classList.remove('selected'); btn.setAttribute('aria-pressed', 'false'); });
         button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
         
         hiddenTimeInput.value = slot;
         resetFieldError(hiddenTimeInput);
@@ -378,6 +389,15 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCalendar();
 
   // --- STEP VALIDATION LOGIC ---
+  const extraFields = {
+    3: ['client-age'],
+    4: ['pilates-shift', 'pilates-reason', 'pilates-health', 'pilates-experience']
+  };
+  [...Object.values(extraFields).flat()].forEach(id => {
+    const input = document.getElementById(id);
+    input.addEventListener('input', () => resetFieldError(input));
+    input.addEventListener('change', () => resetFieldError(input));
+  });
   function validateStep(stepNum) {
     let isValid = true;
 
@@ -394,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resetFieldError(hiddenDateInput);
       }
 
-      if (!hiddenTimeInput.value) {
+      if (!hiddenTimeInput.value || new Date(`${hiddenDateInput.value}T${hiddenTimeInput.value}:00`) <= new Date()) {
         showFieldError(hiddenTimeInput);
         isValid = false;
       } else {
@@ -407,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const phoneInput = document.getElementById('client-phone');
 
       // Validate Name (regex: letter and spaces, min 3 chars)
-      const namePattern = /^[\p{L}\.\- ]{3,100}$/u;
+      const namePattern = /^[\p{L}\p{M}.'’\- ]{3,100}$/u;
       if (!nameInput.value || !namePattern.test(nameInput.value.trim())) {
         showFieldError(nameInput);
         isValid = false;
@@ -424,8 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Validate Phone (at least 8 numbers/spaces/dashes)
-      const phonePattern = /^[0-9\-\+ ]{8,25}$/;
-      if (!phoneInput.value || !phonePattern.test(phoneInput.value.trim())) {
+      const phonePattern = /^\+?[0-9()\- ]{8,25}$/;
+      if (!phoneInput.value || !phonePattern.test(phoneInput.value.trim()) || phoneInput.value.replace(/\D/g, '').length < 8 || phoneInput.value.replace(/\D/g, '').length > 15) {
         showFieldError(phoneInput);
         isValid = false;
       } else {
@@ -433,10 +453,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    (extraFields[stepNum] || []).forEach(id => {
+      const input = document.getElementById(id);
+      if (!input.value.trim() || !input.checkValidity()) { showFieldError(input); isValid = false; }
+      else resetFieldError(input);
+    });
     return isValid;
   }
 
   function showFieldError(element) {
+    element.setAttribute('aria-invalid', 'true');
     const group = element.closest('.form-group');
     if (group) {
       group.classList.add('has-error');
@@ -446,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function resetFieldError(element) {
+    element.removeAttribute('aria-invalid');
     const group = element.closest('.form-group');
     if (group) {
       group.classList.remove('has-error');
@@ -462,12 +489,6 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   inputsToValidate.forEach(input => {
-    input.addEventListener('blur', () => {
-      // Validate on exit, but don't show error if field is empty (to avoid yelling on load)
-      if (input.value.trim() !== '') {
-        validateStep(3);
-      }
-    });
 
     // UX Guidance: Clear errors immediately on typing/correcting
     input.addEventListener('input', () => {
@@ -496,16 +517,31 @@ document.addEventListener('DOMContentLoaded', () => {
     showStep(2);
   });
 
+  document.getElementById('btn-to-step4').addEventListener('click', () => {
+    if (validateStep(3)) showStep(4);
+    else bookingForm.querySelector('[aria-invalid="true"]')?.focus();
+  });
+  document.getElementById('btn-back-to-step3').addEventListener('click', () => showStep(3));
+
   // --- DIALOG DICTATION & FORM SUBMISSION ---
   const confirmationDialog = document.getElementById('confirmation-dialog');
   const btnSendWhatsapp = document.getElementById('btn-send-whatsapp');
 
+  let lastRequestSignature = '';
+  let lastRequestCode = '';
+
   bookingForm.addEventListener('submit', (e) => {
     e.preventDefault(); // Intercept page reload
 
-    if (validateStep(3)) {
+    if (currentStep !== 4) {
+      document.getElementById(currentStep === 1 ? 'btn-to-step2' : currentStep === 2 ? 'btn-to-step3' : 'btn-to-step4').click();
+      return;
+    }
+    if (!validateStep(2)) { showStep(2); return; }
+    if (!validateStep(3)) { showStep(3); return; }
+    if (validateStep(4)) {
       // Collect values
-      const category = document.querySelector('input[name="booking-category"]:checked').value;
+      const category = 'pilates';
       const serviceCategory = SERVICE_CATEGORIES.find(s => s.id === category);
       const serviceText = serviceCategory ? serviceCategory.name : category;
 
@@ -519,13 +555,37 @@ document.addEventListener('DOMContentLoaded', () => {
       const phoneVal = document.getElementById('client-phone').value.trim();
       const commentsVal = document.getElementById('client-comments').value.trim();
 
+      const labels = {
+        'client-age': 'Edad', 'client-instagram': 'Instagram',
+        'pilates-shift': 'Turno preferido', 'pilates-reason': 'Motivo para empezar Pilates',
+        'pilates-health': 'Cuestión médica', 'pilates-activity': 'Otra actividad física',
+        'pilates-experience': '¿Hiciste Pilates antes?'
+      };
+      const answers = Object.entries(labels)
+        .map(([id, label]) => [label, document.getElementById(id).value.trim()])
+        .filter(([, value]) => value !== '');
+      const answerText = answers.map(([label, value]) => `${label}: ${value}`).join('\n');
+      const preview = document.getElementById('receipt-questionnaire');
+      preview.replaceChildren();
+      answers.forEach(([label, value]) => {
+        const term = document.createElement('dt'); term.textContent = label;
+        const detail = document.createElement('dd'); detail.textContent = value;
+        preview.append(term, detail);
+      });
       // Format date beautifully
       const parsedDate = new Date(dateVal + 'T00:00:00');
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       const formattedDate = parsedDate.toLocaleDateString('es-ES', options);
 
-      // Generate random Reservation code
-      const randomCode = 'AR-' + Math.floor(1000 + Math.random() * 9000);
+      // Generate a request reference code (this is not a confirmed booking)
+      const signature = JSON.stringify([category, dateVal, timeVal, specialistSelect.value, nameVal, emailVal, phoneVal, commentsVal, answerText]);
+      if (signature !== lastRequestSignature) {
+        lastRequestSignature = signature;
+        lastRequestCode = 'AR-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
+      }
+      const randomCode = lastRequestCode;
+
+      // Questionnaire stays in memory; it is sent only through the visitor’s WhatsApp action.
 
       // Populate Receipt dialog
       document.getElementById('receipt-code').textContent = randomCode;
@@ -533,6 +593,8 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('receipt-date').textContent = formattedDate;
       document.getElementById('receipt-time').textContent = `${timeVal} hs`;
       document.getElementById('receipt-name').textContent = nameVal;
+      document.getElementById('receipt-email').textContent = emailVal;
+      document.getElementById('receipt-phone').textContent = phoneVal;
 
       const specialistRow = document.getElementById('receipt-specialist-row');
       if (specialistSelect.value === 'cualquiera') {
@@ -543,14 +605,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Generate WhatsApp Link using centralized business config (data/business.js)
-      const whatsappMessage = `¡Hola ${BUSINESS.name}! 🌸\n\nQuiero confirmar mi reserva online:\n\n*Código:* ${randomCode}\n*Servicio:* ${serviceText}\n*Fecha:* ${formattedDate}\n*Horario:* ${timeVal} hs\n${specialistSelect.value !== 'cualquiera' ? `*Profesional:* ${specialistText}\n` : ''}*Nombre:* ${nameVal}\n*Contacto:* ${phoneVal}\n${commentsVal ? `*Notas:* ${commentsVal}\n` : ''}\n¡Muchas gracias!`;
+      const whatsappMessage = `¡Hola ${BUSINESS.name}! 🌸\n\nQuisiera solicitar este turno:\n\n*Código de solicitud:* ${randomCode}\n*Servicio:* ${serviceText}\n*Fecha preferida:* ${formattedDate}\n*Horario preferido:* ${timeVal} hs\n${specialistSelect.value !== 'cualquiera' ? `*Profesional:* ${specialistText}\n` : ''}*Nombre:* ${nameVal}\n*Celular:* ${phoneVal}\n*Correo:* ${emailVal}\n${commentsVal ? `*Notas:* ${commentsVal}\n` : ''}\n*Sobre mí — Pilates*\n${answerText}\n\nQuedo a la espera de la confirmación. ¡Muchas gracias!`;
 
       btnSendWhatsapp.setAttribute('href', buildWhatsappLink(whatsappMessage));
 
       // Lock buttons to avoid double submission
       const submitBtn = document.getElementById('btn-submit-booking');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Enviando...';
+      submitBtn.textContent = 'Preparando...';
 
       // Open Modal Dialog
       setTimeout(() => {
@@ -558,30 +620,16 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Restore submit button
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Agendar Turno ✓';
+        submitBtn.textContent = 'Revisar solicitud ✓';
       }, 600);
+    } else {
+      bookingForm.querySelector('[aria-invalid="true"]')?.focus();
     }
   });
 
-  // Reset form when Dialog closes
+  // Keep the draft when closing the preview so the visitor can correct it.
   confirmationDialog.addEventListener('close', () => {
-    // Reset inputs
-    bookingForm.reset();
-    hiddenDateInput.value = '';
-    hiddenTimeInput.value = '';
-    timeSlotsContainer.innerHTML = '<p class="time-slots-prompt">Selecciona un día en el calendario para ver los horarios disponibles.</p>';
-    
-    // Clear selects
-    populateSpecialists('pilates');
-    
-    // Go to step 1
-    showStep(1);
-    
-    // De-highlight any selected calendar days
-    document.querySelectorAll('.calendar-day').forEach(d => {
-      d.classList.remove('selected');
-      d.removeAttribute('aria-selected');
-    });
+    document.getElementById('btn-submit-booking').focus();
   });
 
 });

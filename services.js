@@ -23,14 +23,14 @@ const SERVICE_CATEGORIES = [
     id: "masajes",
     name: "Masajes Terapéuticos",
     category: "wellness",
-    description: "Libera tensiones acumuladas y restaura tu flujo energético natural. Ofrecemos técnicas manuales orientadas al alivio muscular profundo, relajación mental y drenaje linfático.",
+    description: "Libera tensiones acumuladas y restaura tu flujo energético natural. Próximamente ofreceremos técnicas manuales orientadas al alivio muscular profundo, relajación mental y drenaje linfático.",
     ctaLabel: "Reservar sesión →"
   },
   {
     id: "manos",
     name: "Estética de Manos",
     category: "beauty",
-    description: "Cuidado y embellecimiento premium de tus manos. Empleamos productos hipoalergénicos de alta gama y técnicas avanzadas para asegurar el brillo, durabilidad y salud de tus uñas.",
+    description: "Cuidado y embellecimiento premium de tus manos. Próximamente sumaremos productos y técnicas de cuidado para asegurar el brillo, durabilidad y salud de tus uñas.",
     ctaLabel: "Reservar turno →"
   }
 ];
